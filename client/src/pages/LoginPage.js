@@ -1,19 +1,31 @@
 import React, { useState } from "react";
 import Header from "../Header";
+import {Navigate} from "react-router-dom";
 
 export default function LoginPage() {
 
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
+    const [redirect, setRedirect] = useState(false);
     async function login(ev) {
         ev.preventDefault();
-        await fetch('http://localhost:4000/login', {
+        const response = await fetch('http://localhost:4000/login', {
             method: 'POST',
             body: JSON.stringify({username, password}),
-            headers: {'Content-Type': 'application/json'},
+            headers: {'Content-Type':'application/json'},
             credentials: 'include',
-        })
+        });
+        if (response.ok) {
+            setRedirect(true);
+        } else {
+            alert('Login failed');
+        }
     }
+
+    if (redirect) {
+        return <Navigate to={'/'} />
+    }
+
     return (
         <div>
             <main>
@@ -29,7 +41,7 @@ export default function LoginPage() {
                         placeholder="password"
                         value={password}
                         onChange={e => setPassword(e.target.value)} />
-                    <button onClick={login}>Login</button>
+                    <button>Login</button>
                 </form>
             </main>
         </div>
